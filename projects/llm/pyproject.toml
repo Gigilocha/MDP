@@ -1,0 +1,65 @@
+[project]
+name = "llm"
+version = "0.1.0"
+description = "Пайплайн обучения LLM"
+readme = "README.md"
+
+
+# --- ЗАВИСИМОСТИ ---
+requires-python = ">=3.12"
+dependencies = [
+    # Core
+    "torch>=2.5.0",              # FlexAttention требует 2.5+
+    "triton-windows>=3.8,<3.9; sys_platform == 'win32'",  # для torch.compile на Windows
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "pyarrow>=17.0.0",
+    # Configs
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "pyyaml>=6.0.2",
+    # Monitoring
+    "mlflow>=3.10.0,<4",
+    "psutil>=6.1.0",
+    "tqdm>=4.67.0",
+    "transformers>=5.27.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+]
+
+# PyTorch: CUDA-сборка
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+
+
+# --- СБОРКА (только setuptools!) ---
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = [".", "src"] 
+include = ["scripts*", "common*", "dataloader*", "model*", "train*", "tokenizer*"]
+
+
+# --- RUFF & PYTEST ---
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

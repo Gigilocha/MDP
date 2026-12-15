@@ -1,0 +1,31 @@
+{
+  "experiment": "experiment_0_test",
+  "run": "run_1",
+  "config_hash": "9a263caa9bedef6c4cbd4099aed577696269884791bdcd45dfc217def910bf3a",
+  "created_at": "2026-12-14T21:27:37.661900+00:00",
+  "total_duration_sec": 232.34,
+  "stages": [
+    {
+      "stage": "pt",
+      "status": "failed",
+      "duration_sec": 232.34,
+      "projects": [
+        {
+          "name": "data_for_llm",
+          "status": "completed",
+          "duration_sec": 1.47
+        },
+        {
+          "name": "llm",
+          "status": "completed",
+          "duration_sec": 211.65
+        },
+        {
+          "name": "eval_llm",
+          "status": "failed",
+          "duration_sec": 19.22
+        }
+      ]
+    }
+  ]
+}

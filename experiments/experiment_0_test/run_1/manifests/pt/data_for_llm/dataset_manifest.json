@@ -1,0 +1,63 @@
+{
+  "stage": "pt",
+  "created_at": "2026-12-14T16:25:49.554439+00:00",
+  "config_hash": "4e6e8955c2af353e32aa5fbd48c9aa36a12196f29fe7d5dbfc6298f657043c7b",
+  "target_tokens": 1000000,
+  "context_length": 512,
+  "train": {
+    "actual_tokens": 902559,
+    "sources": {
+      "ru/ru_fineweb": {
+        "tokens": 631969,
+        "docs": 370
+      },
+      "en/en_fineweb_edu": {
+        "tokens": 270590,
+        "docs": 112
+      }
+    },
+    "target_tokens": 900000
+  },
+  "val": {
+    "actual_tokens": 102882,
+    "sources": {
+      "ru/ru_fineweb": {
+        "tokens": 70429,
+        "docs": 59
+      },
+      "en/en_fineweb_edu": {
+        "tokens": 32453,
+        "docs": 18
+      }
+    },
+    "target_tokens": 100000
+  },
+  "assembly_params": {
+    "format": "lm_packed",
+    "weighted_round_robin": true,
+    "shuffle_buffer_size": 10000,
+    "bos_token": "<|bos|>",
+    "eos_token": "<|eos|>"
+  },
+  "output_files": {
+    "data_bin_size_bytes": 2010882,
+    "index_parquet_size_bytes": 28717,
+    "splits": {
+      "train": {
+        "data_bin": "train/data.bin",
+        "data_bin_size_bytes": 1805118,
+        "index_parquet_size_bytes": 23502
+      },
+      "val": {
+        "data_bin": "val/data.bin",
+        "data_bin_size_bytes": 205764,
+        "index_parquet_size_bytes": 5215
+      }
+    }
+  },
+  "timing": {
+    "started_at": "2026-12-14T16:25:49.414494+00:00",
+    "finished_at": "2026-12-14T16:25:49.554439+00:00",
+    "duration_seconds": 0.14
+  }
+}

@@ -1,0 +1,10 @@
+alignment:
+  prose_rules:
+    fix_encoding: {enabled: true}
+    strip_control: {enabled: true}
+    unicode_nfc: {enabled: true}
+    normalize_newlines: {enabled: true}
+    spaces: {enabled: true}
+    newlines: {enabled: true}
+    make_min_length: {enabled: true, min_chars: 32}
+    language_id: {enabled: true, min_confidence: 0.6, sample_chars: 2000}

@@ -1,0 +1,86 @@
+# Параметры эксперимента
+experiment: experiment_1
+run: run_1
+
+# Стадии пайплайна
+pipeline:
+  # Стадия предобучения (Pre-training)
+  - stage: pt
+    projects:
+      # Данные
+      - name: data_for_llm
+        type: data
+        # Пути конфигов
+        configs:
+          cleaning_config: "experiments/{experiment}/configs/projects_configs/data_for_llm/cleaning_configs/{stage}_cleaning.yaml"
+          data_config: "experiments/{experiment}/configs/projects_configs/data_for_llm/data_configs/{stage}_data.yaml"
+          tokenizer_config: "experiments/{experiment}/configs/projects_configs/data_for_llm/tokenizer_config.yaml"
+
+      # Обучение
+      - name: llm
+        type: model
+        configs:
+          model_config: "experiments/{experiment}/configs/projects_configs/llm/model_config.yaml"
+          training_config: "experiments/{experiment}/configs/projects_configs/llm/training_configs/{stage}_train_config.yaml"
+
+      # Оценка 
+      - name: eval_llm
+        type: evaluation
+        configs:
+          evaluation_config: "experiments/{experiment}/configs/projects_configs/eval_llm/{stage}_eval_config.yaml"
+          benchmark_config: "experiments/{experiment}/configs/projects_configs/eval_llm/benchmarks_config.yaml"
+          generate_config: "experiments/{experiment}/configs/projects_configs/eval_llm/generate_config.yaml"
+       
+
+  # Стадия дообучения (Fine-tuning)
+  - stage: sft
+    projects:
+      # Данные
+      - name: data_for_llm
+        type: data
+        configs:
+          cleaning_config: "{experiment}/configs/data_for_llm/cleaning_configs/{stage}_cleaning.yaml"
+          data_config: "{experiment}/configs/data_for_llm/data_configs/{stage}_data.yaml"
+          tokenizer_config: "{experiment}/configs/data_for_llm/tokenizer_config.yaml"
+
+      # Обучение
+      - name: llm
+        type: model
+        configs:
+          model_config: "{experiment}/configs/llm/model.yaml"
+          training_config: "{experiment}/configs/llm/{stage}_training.yaml"
+
+      # Оценка
+      - name: eval_llm
+        type: evaluation
+        configs:
+          evaluation_config: "{experiment}/configs/eval_llm/{stage}_eval_config.yaml"
+          benchmark_config: "{experiment}/configs/eval_llm/benchmarks_config.yaml"
+          generate_config: "{experiment}/configs/eval_llm/generate_config.yaml"
+
+
+  # Стадия выравнивания
+  - stage: alignment
+    projects:
+      # Данные
+      - name: data_for_llm
+        type: data
+        configs:
+          cleaning_config: "{experiment}/configs/data_for_llm/{stage}_cleaning.yaml"
+          data_config: "{experiment}/configs/data_for_llm/{stage}_data.yaml"
+          tokenizer_config: "{experiment}/configs/data_for_llm/tokenizer_config.yaml"
+
+      # Обучение
+      - name: llm
+        type: model
+        configs:
+          model_config: "{experiment}/configs/llm/model.yaml"
+          training_config: "{experiment}/configs/llm/{stage}_training.yaml"
+
+      # Оценка
+      - name: eval_llm
+        type: evaluation
+        configs:
+          evaluation_config: "{experiment}/configs/eval_llm/{stage}_eval_config.yaml"
+          benchmark_config: "{experiment}/configs/eval_llm/benchmarks_config.yaml"
+          generate_config: "{experiment}/configs/eval_llm/generate_config.yaml"

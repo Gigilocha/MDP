@@ -1,0 +1,119 @@
+{
+  "pipeline_id": "2026-12-14_162512",
+  "stage": "pt",
+  "created_at": "2026-12-14T21:23:46.682166+00:00",
+  "config_hash": "04b3838819c41a8dc04be813f44f521ff3eaa7a8ad708e7ff87901b20994a738",
+  "steps": {
+    "cleaning": {
+      "status": "completed",
+      "manifest_path": "cleaned/cleaning_manifest.json",
+      "duration_seconds": 34.22,
+      "summary": {
+        "total_docs_processed": 1044,
+        "total_docs_written": 966,
+        "total_docs_dropped": 78
+      },
+      "sources_skipped": []
+    },
+    "tokenizer": {
+      "status": "completed",
+      "manifest_path": "tokenizer/tokenizer_manifest.json",
+      "duration_seconds": 0.32,
+      "vocab_size": 4000,
+      "sample_chars": 99657
+    },
+    "tokenization": {
+      "status": "completed",
+      "manifest_path": "tokenized/tokenization_manifest.json",
+      "duration_seconds": 2.44,
+      "total_tokens": 1778186,
+      "total_docs": 966
+    },
+    "dataset": {
+      "status": "completed",
+      "manifest_path": "dataset/dataset_manifest.json",
+      "duration_seconds": 0.14,
+      "train_tokens": 902559,
+      "val_tokens": 102882
+    }
+  },
+  "data_flow": {
+    "raw_sources": {
+      "ru/ru_fineweb": {
+        "planned_chars": 3150000,
+        "cleaned_chars": 3146918,
+        "completion_pct": 99.9
+      },
+      "en/en_fineweb_edu": {
+        "planned_chars": 1350000,
+        "cleaned_chars": 1348888,
+        "completion_pct": 99.92
+      }
+    },
+    "tokenization": {
+      "tokenizer_path": "E:\\AI_project\\dump\\experiment_0_test\\run_1\\pt\\data_for_llm\\tokenizer",
+      "vocab_size": 4000,
+      "total_tokens": 1778186,
+      "avg_tokens_per_doc": 1840.8
+    },
+    "final_dataset": {
+      "target_tokens": 1000000,
+      "train": {
+        "actual_tokens": 902559,
+        "target_tokens": 900000,
+        "completion_pct": 100.28,
+        "sources": {
+          "ru/ru_fineweb": {
+            "tokens": 631969,
+            "docs": 370,
+            "pct": 70.02
+          },
+          "en/en_fineweb_edu": {
+            "tokens": 270590,
+            "docs": 112,
+            "pct": 29.98
+          }
+        }
+      },
+      "val": {
+        "actual_tokens": 102882,
+        "target_tokens": 100000,
+        "completion_pct": 102.88,
+        "sources": {
+          "ru/ru_fineweb": {
+            "tokens": 70429,
+            "docs": 59,
+            "pct": 68.46
+          },
+          "en/en_fineweb_edu": {
+            "tokens": 32453,
+            "docs": 18,
+            "pct": 31.54
+          }
+        }
+      },
+      "output_files": {
+        "data_bin_size_bytes": 2010882,
+        "index_parquet_size_bytes": 28717,
+        "data_bin_size_mb": 1.9,
+        "splits": {
+          "train": {
+            "data_bin": "train/data.bin",
+            "data_bin_size_bytes": 1805118,
+            "index_parquet_size_bytes": 23502
+          },
+          "val": {
+            "data_bin": "val/data.bin",
+            "data_bin_size_bytes": 205764,
+            "index_parquet_size_bytes": 5215
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "script_version": "2.0.0",
+    "python_version": "3.12.11",
+    "platform": "win32"
+  }
+}

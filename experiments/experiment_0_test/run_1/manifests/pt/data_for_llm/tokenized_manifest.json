@@ -1,0 +1,53 @@
+{
+  "created_at": "2026-12-14T16:25:49.413495+00:00",
+  "config_hash": "b7b9e1f97c9c7e9ad60db064b951c1a3eff6b9720866156602b558383f3420af",
+  "tokenizer_vocab_size": 4000,
+  "dtype": "int16",
+  "train": {
+    "total_tokens": 1658839,
+    "total_docs": 874,
+    "avg_doc_length_tokens": 1897.99,
+    "sources": {
+      "ru/ru_fineweb": {
+        "tokens": 1163791,
+        "docs": 613,
+        "avg_len": 1898.52
+      },
+      "en/en_fineweb_edu": {
+        "tokens": 495048,
+        "docs": 261,
+        "avg_len": 1896.74
+      }
+    }
+  },
+  "val": {
+    "total_tokens": 119347,
+    "total_docs": 92,
+    "avg_doc_length_tokens": 1297.25,
+    "sources": {
+      "ru/ru_fineweb": {
+        "tokens": 76446,
+        "docs": 65,
+        "avg_len": 1176.09
+      },
+      "en/en_fineweb_edu": {
+        "tokens": 42901,
+        "docs": 27,
+        "avg_len": 1588.93
+      }
+    }
+  },
+  "stage": "pt",
+  "data_format": "lm_text",
+  "tokenizer": {
+    "path": "E:\\AI_project\\dump\\experiment_0_test\\run_1\\pt\\data_for_llm\\tokenizer",
+    "vocab_size": 4000,
+    "config_hash": "cf6c451b83b972abf0be0d7a02d721ece31415960b98fe3d2528d399a3839d89"
+  },
+  "timing": {
+    "started_at": "2026-12-14T16:25:46.972536+00:00",
+    "finished_at": "2026-12-14T16:25:49.413495+00:00",
+    "duration_seconds": 2.44,
+    "tokens_per_second": 728479
+  }
+}

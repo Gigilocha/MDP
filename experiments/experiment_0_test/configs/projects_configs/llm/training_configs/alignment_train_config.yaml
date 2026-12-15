@@ -1,0 +1,17 @@
+# Конфиг для тонкого обучения модели (rlft)
+rlft:
+  max_len: 1024
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  max_steps: 2000
+  learning_rate: 0.000005
+  warmup_steps: 50
+  min_learning_rate: 0.0000005
+  grad_clip_norm: 1.0
+  weight_decay: 0.0
+  eval_interval: 100
+  checkpoint_interval: 250
+  beta: 0.1
+  muon_learning_rate: 0.0003
+  muon_weight_decay: 0.0
+  muon_momentum: 0.95

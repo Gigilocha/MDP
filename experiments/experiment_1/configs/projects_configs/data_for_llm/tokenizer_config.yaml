@@ -1,0 +1,19 @@
+# Параметры токенизатора
+algorithm: bpe
+library: tokenizers
+vocab_size: 32000          # <--- Увеличили с 16000 до 32000
+sample_chars: 10000000     # <--- Увеличили срез до 10 млн символов (для 100M токенов это норм)
+
+# Специальные токены
+special_tokens:
+  bos: <|bos|>
+  eos: <|eos|>
+  pad: <|pad|>
+  unk: <|unk|>
+  user_start: <|user_start|>
+  user_end: <|user_end|>
+  assistant_start: <|assistant_start|>
+  assistant_end: <|assistant_end|>
+
+# Паттерн разделения текста на токены
+split_pattern: "'(?i:[sdmt]|ll|ve|re)|[^\\r\\n\\p{L}\\p{N}]?+\\p{L}+|\\p{N}{1,3}| ?[^\\s\\p{L}\\p{N}]++[\\r\\n]*|\\s*[\\r\\n]|\\s+(?!\\S)|\\s+"

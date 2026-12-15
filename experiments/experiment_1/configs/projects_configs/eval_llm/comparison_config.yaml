@@ -1,0 +1,15 @@
+# Конфиг моделей для сравнения
+comparison:
+  enabled: true  # Метка использования
+  models:
+    - name: "GPT-2"
+      kind: "hf"
+      path: "openai-community/gpt2"
+      revision: "main"
+    - name: "Qwen2.5-0.5B"
+      kind: "hf"
+      path: "Qwen/Qwen2.5-0.5B"
+      revision: "main"
+    - name: "My-LLM-1"
+      kind: "local"
+      path: "outputs/checkpoints/pt/checkpoint_step_16000.pt"
