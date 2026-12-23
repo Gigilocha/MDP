@@ -1,0 +1,41 @@
+# Конфиг данных для Pre-training
+mid:
+  seed: 42
+  shard_size_mb: 1024
+  target_tokens: 1_000_000
+  val_split_ratio: 0.1
+  split_salt: v1
+  overshoot: 1.5
+  context_length: 512
+
+  languages:
+    ru:
+      share: 0.7
+      profile: prose
+      chars_per_token: 3.0
+      sources:
+        - {source_type: pt,
+           name: ru_fineweb, 
+           kind: hf, 
+           location: "HuggingFaceFW/fineweb-2", 
+           subset: "rus_Cyrl", 
+           split: "train", 
+           text_field: "text", 
+           revision: "af9c13333eb981300149d5ca60a8e9d659b276b9", 
+           license: odc-by, 
+           weight: 1.0}
+
+    en:
+      share: 0.3
+      profile: prose
+      chars_per_token: 3.0
+      sources:
+        - {source_type: pt,
+           name: en_fineweb_edu, 
+           kind: hf, 
+           location: "HuggingFaceFW/fineweb-edu", 
+           split: "train", 
+           text_field: "text", 
+           revision: "main", 
+           license: odc-by, 
+           weight: 1.0}

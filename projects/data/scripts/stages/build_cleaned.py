@@ -43,8 +43,9 @@ logger = get_logger(__name__)
 # Диспетчер загрузчиков: стадия -> как получить поток документов
 LOADERS = {
     "pt":  lambda sc, lc, ln, tok: load_documents(ln, lc, sc, tok),
+    "mid": lambda sc, lc, ln, tok: load_documents(ln, lc, sc, tok),
     "sft": lambda sc, lc, ln, tok: load_sft_documents(sc, ln, tok),
-    "alignment": lambda sc, lc, ln, tok: load_alignment_documents(sc, ln, tok),
+    "align": lambda sc, lc, ln, tok: load_alignment_documents(sc, ln, tok),
 }
 
 
@@ -226,7 +227,7 @@ def main(stage: str = "pt") -> int:
                 cleaned_source_split_dir(base, lang_name, source_name, "val"), shard_bytes)
 
             docs = loader(source_cfg, lang_cfg, lang_name, token)
-            if stage == "alignment":
+            if stage == "align":
                 written = sample_dpo_source(
                     docs=docs,
                     cleaner=cleaners[lang_name],

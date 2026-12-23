@@ -32,4 +32,9 @@ class TrainingConfig(BaseModel):
     optimizer: OptimizerConfig
     
     # Для RLFT (опционально)
-    beta: float | None = None
+    beta: float | None = None          # DPO и RLVR
+
+    # Только RLVR
+    group_size: int = 8                # сколько ответов на одну задачу
+    max_new_tokens: int = 128
+    temperature: float = 1.0

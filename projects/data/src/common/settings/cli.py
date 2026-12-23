@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 from typing import Optional
 
-STAGES = ("pt", "sft", "alignment")                          # стадии обучения
+STAGES = ("pt", "mid", "sft", "align", "rlvr")                          # стадии обучения
 STEPS = ("cleaning", "tokenizer", "tokenization", "dataset") # шаги пайплайна
 
 

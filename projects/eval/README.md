@@ -1,6 +1,6 @@
-# Пайплайн оценки модели LLM по стадиям (PT/SFT/Alignment)
+# EVAL
 
-## Цель
-Оценить качество модели перед запуском следующей стадии. Проверить финальную модель на качество.
+Оценивает готовую модель стадии: `python projects/eval/scripts/pipeline.py --stage pt`.
 
-## Система оценивания 
+- Конфиги: `configs/projects/eval/{<stage>,generate,benchmarks}.yaml`.
+- Отчёт: `run_NNN/manifests/<stage>/eval_report.json`; всё, что не посчитано, перечислено в `skipped`.

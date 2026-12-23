@@ -45,7 +45,10 @@ class AlignmentEvalRules(SFTEvalRules):
     type: Literal["dpo", "rlhf"] = "dpo"
     preference_accuracy: PreferenceAccuracyRules = PreferenceAccuracyRules()
 
-RULES = {"pt": PTEvalRules, "sft": SFTEvalRules, "alignment": AlignmentEvalRules}
+RULES = {
+    "pt": PTEvalRules, "mid": PTEvalRules, "sft": SFTEvalRules,
+    "align": AlignmentEvalRules, "rlvr": AlignmentEvalRules,
+}
 
 def load_eval_rules(yaml_path, stage: str):
     import yaml

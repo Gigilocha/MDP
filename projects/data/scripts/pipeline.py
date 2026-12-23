@@ -1,8 +1,22 @@
+import json
+import os
+import shutil
 import sys
 import time
-import json
 from datetime import datetime, timezone
 from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(PROJECT), str(PROJECT / "src")]
+
+from common.settings.paths import ALL_STAGES, Paths
+
+# Пути выставляются до остальных импортов: HF_HOME читается при импорте datasets
+_STAGE_ARG = next((sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == "--stage"), "pt")
+if _STAGE_ARG in ALL_STAGES:
+    Paths(_STAGE_ARG).export_env()
+
+from common.monitoring.final_manifest import write_final_manifest
 
 from common.settings.cli import (
     create_pipeline_parser,
@@ -81,7 +95,7 @@ def artifacts_ok(root: Path, stage: str, step: str) -> bool:
     if step == "tokenization":
         return any((root / "tokenized").rglob(shard_glob_pattern()))
     if step == "dataset":
-        if stage == "alignment":
+        if stage == "align":
             return all((dataset_dir(root, s) / "preferences.parquet").exists()
                        for s in ("train", "val"))
         return all((dataset_dir(root, s) / "data.bin").exists()
@@ -150,9 +164,51 @@ def build_and_write_pipeline_manifest(env, stage: str, config):
     return True
 
 
+def reuse_pt_tokenizer(paths: Paths) -> None:
+    """Токенизатор обучается только на pt, остальные стадии берут его копию."""
+    source = paths.work_dir(stage="pt")
+    target = paths.work_dir()
+    manifest = source / "manifests" / "tokenizer_manifest.json"
+    if not manifest.exists():
+        raise FileNotFoundError(f"Нет токенизатора стадии pt: {manifest}. Сначала прогони pt.")
+    shutil.copytree(source / "tokenizer", target / "tokenizer", dirs_exist_ok=True)
+    (target / "manifests").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(manifest, target / "manifests" / manifest.name)
+
+
 def main() -> int:
-    parser = create_pipeline_parser()
-    args = parser.parse_args()
+    args = create_pipeline_parser().parse_args()
+    paths = Paths(args.stage)
+    info = {"project": "data", "stage": args.stage, "inputs": {"configs": paths.config_dir}}
+    dry = args.dry_run or args.list_stages
+    try:
+        if args.stage != "pt" and not dry:
+            reuse_pt_tokenizer(paths)
+        if args.stage != "rlvr":
+            code = run_pipeline(args)
+        else:
+            if not dry:
+                from dataset.rlvr import build_rlvr_tasks
+
+                stats = build_rlvr_tasks(paths.config_dir / "rlvr" / "data.yaml",
+                                         paths.work_dir(), get_env_settings().hf_token)
+                info["metrics"] = stats
+            code = 0
+    except Exception as error:
+        write_final_manifest(paths.manifest, status="failed", error=str(error), **info)
+        raise
+    if not dry:
+        work = paths.work_dir()
+        write_final_manifest(
+            paths.manifest, status="completed" if code == 0 else "failed",
+            outputs={"dataset": work / "dataset", "tokenizer": work / "tokenizer"},
+            error=None if code == 0 else f"pipeline завершился с кодом {code}, см. {work / 'logs'}",
+            **info,
+        )
+    return code
+
+
+def run_pipeline(args) -> int:
 
     try:
         validate_paths(args.config_dir, args.output_dir)
@@ -174,6 +230,8 @@ def main() -> int:
         return 0
 
     steps_to_run = args.steps or list(STEPS)
+    if args.stage != "pt":
+        steps_to_run = [s for s in steps_to_run if s != "tokenizer"]
     tok_fp = read_tokenizer_fp(env)
 
     needs_tok = {"tokenization", "dataset"} & set(steps_to_run)

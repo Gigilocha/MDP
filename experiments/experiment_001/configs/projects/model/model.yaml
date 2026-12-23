@@ -1,0 +1,22 @@
+# Конфиг модели. Схема: projects/model/model_core/model_config.py
+model:
+  architecture: dense_type_1
+  hidden_size: 768
+  num_layers: 12
+sequence:
+  max_length: 512
+embeddings:
+  token: {type: learned, vocab_size: 32000, embedding_dim: 768}   # vocab <= 32767: data.bin пишется в int16
+position_encoding: {type: rope, theta: 10000.0}
+attention:
+  type: gqa
+  num_heads: 12
+  num_kv_heads: 4
+  head_dim: 64
+  qk_norm: {type: rmsnorm, eps: 0.000001}
+mlp: {type: swiglu, intermediate_size: 2048}
+normalizations:
+  attention: {type: rmsnorm, eps: 0.000001}
+  mlp: {type: rmsnorm, eps: 0.000001}
+  final: {type: rmsnorm, eps: 0.000001}
+output: {type: lm_head, tie_embeddings: false}

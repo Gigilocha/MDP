@@ -1,0 +1,71 @@
+# Конфиг данных для SFT
+sft:
+  seed: 42
+  shard_size_mb: 1024
+  target_tokens: 100_000
+  val_split_ratio: 0.1
+  split_salt: v1
+  overshoot: 1.5
+  context_length: 512
+
+  languages:
+    ru:
+      share: 0.7
+      profile: prose
+      chars_per_token: 3.0
+      sources:
+        # Формат FIELDS: отдельные колонки инструкция/ответ.
+        # Язык берём фильтром по колонке language.
+        - {source_type: sft,
+           format: fields,
+           name: aya_ru,
+           kind: hf,
+           location: "CohereForAI/aya_dataset",
+           subset: null,
+           split: train,
+           instruction_field: inputs,      # реальная колонка датасета
+           response_field: targets,
+           input_field: null,
+           system_field: null,
+           revision: main,
+           license: apache-2.0,
+           weight: 0.5,
+           filters: [{field: language, value: Russian}]}
+
+        # Формат MESSAGES: одна колонка со списком диалога.
+        # Тот же датасет, что выше, но другая раскладка.
+        - {source_type: sft,
+           format: messages,
+           name: wildchat_ru,
+           kind: hf,
+           location: "allenai/WildChat-1M",
+           subset: null,
+           split: train,
+           messages_field: conversation,   # колонка со списком реплик
+           role_field: role,               # ключ роли внутри реплики
+           content_field: content,         # ключ текста внутри реплики
+           revision: main,
+           license: odc-by,
+           weight: 0.5,
+           filters: [{field: language, value: Russian}]}
+           
+    en:
+      share: 0.3
+      profile: prose
+      chars_per_token: 3.0
+      sources:
+        # Тот же WildChat, но английский срез — меняется только value фильтра.
+        - {source_type: sft,
+           format: messages,
+           name: wildchat_en,
+           kind: hf,
+           location: "allenai/WildChat-1M",
+           subset: null,
+           split: train,
+           messages_field: conversation,
+           role_field: role,
+           content_field: content,
+           revision: main,
+           license: odc-by,
+           weight: 1.0,
+           filters: [{field: language, value: English}]}

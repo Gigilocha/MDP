@@ -1,0 +1,40 @@
+# Настройка очистки данных для pre-training датасетов
+mid:
+  # Правила очистки для естественного языка
+  prose_rules:
+    # Очистка
+    fix_encoding: {enabled: true}
+    strip_control: {enabled: true}
+    strip_html: {enabled: true}
+    drop_empty_brackets: {enabled: true}
+    drop_empty_quotes: {enabled: true}
+    collapse_repeats: {enabled: true, max_run: 3}
+
+    # Нормализация
+    unicode_nfc: {enabled: true}
+    normalize_newlines: {enabled: true}
+    spacelike: {enabled: true}
+    spaces: {enabled: true}
+    space_nl: {enabled: true}
+    newlines: {enabled: true}
+
+    # Фильтрация
+    make_min_length: {enabled: true, min_chars: 512}
+    quality: {enabled: true, min_alpha_ratio: 0.6, min_unique_ratio: 0.3, max_digit_ratio: 0.1, min_word_length: 2.0, max_word_length: 15.0}
+    language_id: {enabled: true, min_confidence: 0.8, sample_chars: 2000}
+
+
+  # Правила очистки для языка программирования
+  code_rules:
+    # Очистка
+    strip_control: {enabled: true}
+
+    # Нормализация
+    normalize_newlines: {enabled: true}
+    unicode_nfc: {enabled: true}
+
+    # Фильтрация 
+    make_min_length: {enabled: true, min_chars: 512}
+    code_quality: {enabled: true, min_ascii_ratio: 0.7, min_punct_ratio: 0.05}
+
+  

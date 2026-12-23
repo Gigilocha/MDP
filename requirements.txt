@@ -1,0 +1,15 @@
+torch
+transformers
+tokenizers
+datasets
+pyarrow
+pandas
+numpy
+pydantic
+pydantic-settings
+pyyaml
+mlflow
+psutil
+tqdm
+fasttext
+pytest

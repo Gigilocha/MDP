@@ -60,7 +60,7 @@ def main(stage: str = "pt") -> int:
     tokenizer_path = tokenizer_dir(root)  
     tokenizer = PreTrainedTokenizerFast.from_pretrained(tokenizer_path)
 
-    if stage == "alignment":
+    if stage == "align":
         logger.info("Запуск DPO-токенизации (stage=%s)...", stage)
         stats = run_dpo_tokenization(tokenizer, base, config)
         data_format = "dpo_pairs"

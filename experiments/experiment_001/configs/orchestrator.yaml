@@ -1,0 +1,2 @@
+# Стадии по порядку. Доступны: pt, mid, sft, align, rlvr.
+stages: [pt, mid, sft, align, rlvr]

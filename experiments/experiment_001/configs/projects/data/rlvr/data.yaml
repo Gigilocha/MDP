@@ -1,0 +1,8 @@
+# Задачи с проверяемым ответом. Эталон: число или короткая строка.
+rlvr:
+  val_split_ratio: 0.05
+  seed: 42
+  max_tasks: 20000
+  sources:
+    - {name: gsm8k, kind: hf, location: openai/gsm8k, subset: main, split: train,
+       prompt_field: question, answer_field: answer, answer_after: "####"}

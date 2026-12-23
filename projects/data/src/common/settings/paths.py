@@ -1,4 +1,9 @@
+import os
 from pathlib import Path
+
+ALL_STAGES = ("pt", "mid", "sft", "align", "rlvr")
+
+
 
 # Корень проекта
 PROJECT_ROOT = Path(__file__).parents[3].resolve()
@@ -6,7 +11,7 @@ PROJECT_ROOT = Path(__file__).parents[3].resolve()
 # Версия раскладки. Меняешь вложенность — бампаешь, все шаги инвалидируются.
 LAYOUT_VERSION = "v2"
 
-STAGES = ("pt", "sft", "alignment")
+STAGES = ALL_STAGES
 STEPS = ("cleaning", "tokenizer", "tokenization", "dataset")
 
 # Директории шагов
@@ -38,7 +43,7 @@ SUCCESS_MARKER_NAME = "success.json"
 # --- стадии ---
 
 def stage_dir(base: Path, stage: str) -> Path:
-    """output/pt, output/sft, output/alignment. Токенизатор живёт на корне base."""
+    """output/pt, output/sft, output/align. Токенизатор живёт на корне base."""
     return base / stage
 
 
@@ -130,3 +135,63 @@ def dropped_samples_dir(base: Path, lang: str) -> Path:
 
 def run_dir(base: Path, run_id: str) -> Path:
     return base / RUNS_DIR / run_id
+
+# --- пути проекта в общей раскладке MDP ---
+
+class Paths:
+    """Все пути проекта data для одной стадии. Единственное место, где они формируются.
+
+    Переопределяются переменными окружения, поэтому проект запускается и без оркестратора.
+    """
+
+    PROJECT = "data"
+
+    def __init__(self, stage: str):
+        if stage not in ALL_STAGES:
+            raise ValueError(f"Неизвестная стадия: {stage}. Доступны: {ALL_STAGES}")
+        self.stage = stage
+        self.root = Path(__file__).resolve().parents[5]
+        experiment = self.root / "experiments" / "experiment_001"
+        self.configs = self._env("MDP_CONFIG_DIR", experiment / "configs" / "projects")
+        self.run = self._env("MDP_RUN_DIR", experiment / "run_001")
+        self.dump = self._env("MDP_DUMP_DIR", self.root / "dump")
+        self.cache = self._env("MDP_CACHE_DIR", self.root / "cache") / "data"
+
+    @staticmethod
+    def _env(name: str, default: Path) -> Path:
+        return Path(os.environ.get(name) or default).resolve()
+
+    @property
+    def config_dir(self) -> Path:
+        return self.configs / self.PROJECT
+
+    def work_dir(self, project: str | None = None, stage: str | None = None) -> Path:
+        return self.dump / (stage or self.stage) / (project or self.PROJECT)
+
+    @property
+    def manifest(self) -> Path:
+        return self.run / "manifests" / self.stage / f"{self.PROJECT}.json"
+
+    def model_file(self, stage: str | None = None) -> Path:
+        return self.run / "models" / (stage or self.stage) / "model.pt"
+
+    @property
+    def prev_stage(self) -> str | None:
+        index = ALL_STAGES.index(self.stage)
+        return os.environ.get("MDP_PREV_STAGE") or (ALL_STAGES[index - 1] if index else None)
+
+    def export_env(self) -> None:
+        """Передаёт пути внутреннему pipeline DATA через переменные, которые читает EnvSettings."""
+        work = self.work_dir()
+        config = self.config_dir
+        os.environ.update({
+            "OUTPUT_DIR": str(work),
+            "LOGS_DIR": str(work / "logs"),
+            "MANIFESTS_DIR": str(work / "manifests"),
+            "STAGES_MANIFESTS_DIR": str(work / "manifests"),
+            "CONFIGS_DIR": str(config),
+            "DATA_CONFIG": str(config / self.stage / "data.yaml"),
+            "CLEANING_CONFIG": str(config / self.stage / "cleaning.yaml"),
+            "TOKENIZER_CONFIG": str(config / "tokenizer.yaml"),
+            "HF_HOME": str(self.cache / "huggingface"),
+        })

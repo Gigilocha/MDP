@@ -31,7 +31,7 @@ def sft_train_step(
     
     with torch.autocast(device_type=device_type, dtype=torch.bfloat16, enabled=input_ids.is_cuda):
         # Модель сама построит causal+padding маску из attention_mask
-        logits = model(x=input_ids, attention_mask=attention_mask)
+        logits = model(input_ids=input_ids, attention_mask=attention_mask)
         
         loss = F.cross_entropy(
             logits.view(-1, logits.size(-1)),

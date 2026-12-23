@@ -2,11 +2,8 @@ import mlflow
 from pathlib import Path
 
 
-def setup_mlflow(env, config, run_name, stage="pt"):
-    """Инициализация MLflow в папке, переданной оркестратором."""
-    
-    # Берем путь из env (оркестратор передал MLFLOW_DIR)
-    mlflow_dir = env.mlflow_dir
+def setup_mlflow(mlflow_dir: Path, config, run_name, stage="pt"):
+    """Инициализация MLflow в указанной папке."""
     mlflow_dir.mkdir(parents=True, exist_ok=True)
     
     # Используем sqlite в папке mlflow_dir
@@ -19,7 +16,7 @@ def setup_mlflow(env, config, run_name, stage="pt"):
     params = {
         "hidden_size": config.model.model.hidden_size,
         "num_layers": config.model.model.num_layers,
-        "vocab_size": config.model.model.vocab_size,
+        "vocab_size": config.model.embeddings.token.vocab_size,
         "max_len": config.training.max_len,
         "batch_size": config.training.batch_size,
         "learning_rate": config.training.learning_rate,

@@ -69,7 +69,8 @@ def generate_text(
             current_input_ids = generated[:, -1:]
 
         # Forward
-        outputs = model(current_input_ids, past_key_values=past_key_values, use_cache=True)
+        # KV-кэша в модели пока нет: каждый раз подаём всю последовательность
+        outputs = model(generated)
         
         if isinstance(outputs, tuple):
             logits, past_key_values = outputs

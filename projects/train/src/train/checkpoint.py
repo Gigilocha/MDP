@@ -19,7 +19,8 @@ def save_checkpoint(
     step: int,
     loss: float,
     checkpoint_dir: Path,
-    is_best: bool = False,          
+    is_best: bool = False,
+    config_hash: str | None = None,
 ) -> None:
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
@@ -28,6 +29,7 @@ def save_checkpoint(
         "model_state_dict": model.state_dict(),
         "optimizer_state_dict": optimizer.state_dict(),
         "loss": loss,
+        "config_hash": config_hash,
     }
 
     # Обычный чекпоинт с номером шага
@@ -89,3 +91,35 @@ def cleanup_old_checkpoints(checkpoint_dir: Path, keep_last: int = 10) -> None:
         for ckpt in checkpoints[:-keep_last]:
             ckpt.unlink()
             logger.info("Удален старый чекпоинт: %s", ckpt.name)
+
+
+# Среднее весов по последним совместимым чекпоинтам (тот же конфиг).
+def average_checkpoints(checkpoint_dir: Path, config_hash: str, keep_last: int = 10):
+    paths = sorted(
+        checkpoint_dir.glob("checkpoint_step_*.pt"),
+        key=lambda p: int(p.stem.split("_")[-1]),
+    )[-keep_last:]
+
+    total, steps = None, []
+    for path in paths:
+        checkpoint = torch.load(path, map_location="cpu")
+        if checkpoint.get("config_hash") != config_hash:
+            continue
+        state = checkpoint["model_state_dict"]
+        if total is None:
+            total = {k: v.double() if v.is_floating_point() else v.clone() for k, v in state.items()}
+        else:
+            for key, value in state.items():
+                if value.is_floating_point():
+                    total[key] += value.double()
+        steps.append(checkpoint["step"])
+
+    if total is None:
+        raise RuntimeError(f"Нет совместимых чекпоинтов в {checkpoint_dir}")
+
+    dtypes = torch.load(paths[-1], map_location="cpu")["model_state_dict"]
+    averaged = {
+        k: (v / len(steps)).to(dtypes[k].dtype) if v.is_floating_point() else v
+        for k, v in total.items()
+    }
+    return averaged, steps

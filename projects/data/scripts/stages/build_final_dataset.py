@@ -80,7 +80,7 @@ def main(stage: str = "pt") -> int:
                                          tokenizer_fp=tok_fp)
     manifest_path = env.stages_manifests_dir / "dataset_manifest.json"
 
-    if stage == "alignment":
+    if stage == "align":
         required = [base / "dataset" / s / "preferences.parquet" for s in ("train", "val")]
     else:
         required = [dataset_dir(base, s) / "data.bin" for s in ("train", "val")]
@@ -91,7 +91,7 @@ def main(stage: str = "pt") -> int:
     tokenizer = PreTrainedTokenizerFast.from_pretrained(tokenizer_dir(root))
     dataset_root = base / "dataset"
 
-    if stage == "alignment":
+    if stage == "align":
         logger.info("=== Сборка TRAIN (пары) ===")
         train_actual, train_dist = build_final_alignment_dataset(
             base, "train", config.data.seed)
@@ -134,7 +134,7 @@ def main(stage: str = "pt") -> int:
     }
     assembly_params = {
         "format": data_format,
-        "weighted_round_robin": stage != "alignment",
+        "weighted_round_robin": stage != "align",
         "shuffle_buffer_size": SHUFFLE_BUFFER_SIZE,
         "bos_token": tokenizer.bos_token,
         "eos_token": tokenizer.eos_token,

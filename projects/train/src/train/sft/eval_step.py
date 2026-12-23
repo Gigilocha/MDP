@@ -28,7 +28,7 @@ def sft_eval_step(
     device_type = "cuda" if input_ids.is_cuda else "cpu"
     
     with torch.autocast(device_type=device_type, dtype=torch.bfloat16, enabled=input_ids.is_cuda):
-        logits = model(x=input_ids, attention_mask=attention_mask)
+        logits = model(input_ids=input_ids, attention_mask=attention_mask)
         loss = F.cross_entropy(
             logits.view(-1, logits.size(-1)),
             labels.view(-1),

@@ -1,0 +1,14 @@
+sft:
+  prose_rules:
+    fix_encoding: {enabled: true}
+    strip_control: {enabled: true}
+    unicode_nfc: {enabled: true}
+    normalize_newlines: {enabled: true}
+    spacelike: {enabled: true}
+    spaces: {enabled: true}
+    space_nl: {enabled: true}
+    newlines: {enabled: true}
+    collapse_repeats: {enabled: true, max_run: 3}
+    make_min_length: {enabled: true, min_chars: 64}      # было 512
+    quality: {enabled: true, min_alpha_ratio: 0.5, min_unique_ratio: 0.2, max_digit_ratio: 0.3, min_word_length: 1.0, max_word_length: 25.0}
+    language_id: {enabled: true, min_confidence: 0.6, sample_chars: 2000}  # маркеры снижают уверенность

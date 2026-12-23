@@ -1,4 +1,3 @@
-import json
 import torch
 
 from model_core.builder import build_model
@@ -12,7 +11,7 @@ def test_load_model_from_config_obj(tiny_config):
 
 
 def test_load_model_from_dict(tmp_path):
-    import projects.model.src.loader as loader_mod
+    import model_core.loader as loader_mod
     # load_model с dict
     from .conftest import BASE_CONFIG
     m = load_model(BASE_CONFIG)
@@ -33,20 +32,9 @@ def test_package_roundtrip(tmp_path, tiny_config, tiny_input):
     with torch.no_grad():
         ref = model(tiny_input)
 
-    save_model_package(model, tiny_config, tmp_path)
+    path = save_model_package(model, tiny_config, tmp_path / "model.pt")
+    loaded, tokenizer = load_model_package(path)
 
-    cfg_json = json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
-    assert cfg_json["model"]["architecture"] == "dense_type_1"
-    assert (tmp_path / "model.pt").is_file()
-
-    # без токенизатора load_model_package упадёт на transformers,
-    # поэтому проверим только сборку + загрузку весов вручную
-    loaded_cfg = tiny_config.model_validate(cfg_json) if hasattr(tiny_config, "model_validate") else None
-    from projects.model.src.model_config import ModelConfig
-    loaded_cfg = ModelConfig.model_validate(cfg_json)
-    loaded = build_model(loaded_cfg).eval()
-    state = torch.load(tmp_path / "model.pt", map_location="cpu")
-    loaded.load_state_dict(state)
+    assert tokenizer is None
     with torch.no_grad():
-        out = loaded(tiny_input)
-    assert torch.allclose(ref, out, atol=1e-6)
+        assert torch.allclose(ref, loaded(tiny_input), atol=1e-6)

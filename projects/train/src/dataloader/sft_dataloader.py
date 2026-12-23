@@ -1,92 +1,64 @@
-import torch
+"""SFT: учим только реплики ассистента (любое число ходов)."""
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from pathlib import Path
-from typing import Dict
+import torch
+
+IGNORE_INDEX = -100
 
 
-"""
-Заметка:
-    Датасет для SFT с memmap и индексами примеров.
-        
-    Возвращает:
-        - input_ids: [max_len] — полная последовательность (prompt + response + padding)
-        - labels: [max_len] — сдвинутые токены, -100 на промпте и паддинге
-        - attention_mask: [max_len] — 1=реальный токен, 0=паддинг
-        
-    Контракт labels:
-        labels[i] = токен, который модель должна предсказать после input_ids[i]
-        labels[:prompt_length - 1] = -100  (модель не учится на промпте)
-        labels[length - 1:] = -100         (паддинг и последний токен)
-""" 
+def assistant_mask(tokens: np.ndarray, start_id: int, end_id: int, eos_id: int | None) -> np.ndarray:
+    """True там, где токен должна сгенерировать модель: после <|assistant_start|>
+    до <|assistant_end|> включительно, плюс eos сразу после него."""
+    mask = np.zeros(len(tokens), dtype=bool)
+    inside = False
+    for i, token in enumerate(tokens):
+        if inside:
+            mask[i] = True
+            inside = token != end_id
+        elif token == start_id:
+            inside = True
+        elif token == eos_id and i and tokens[i - 1] == end_id:
+            mask[i] = True
+    return mask
 
 
 class SFTDataset:
-    def __init__(
-        self,
-        bin_path: Path,
-        parquet_path: Path,
-        max_len: int,
-        dtype: np.dtype = np.int32,
-        ignore_index: int = -100,
-    ):
-        if not bin_path.exists():
-            raise FileNotFoundError(f"Binary data not found: {bin_path}")
-        if not parquet_path.exists():
-            raise FileNotFoundError(f"Index not found: {parquet_path}")
-        
+    def __init__(self, bin_path: Path, parquet_path: Path, max_len: int, tokenizer, dtype=np.int16):
+        for path in (bin_path, parquet_path):
+            if not path.exists():
+                raise FileNotFoundError(f"Нет файла данных: {path}")
         self.max_len = max_len
-        self.dtype = dtype
-        self.ignore_index = ignore_index
-        
-        # Читаем бинарные данные через memmap (нулевое потребление RAM)
-        self.data = np.memmap(bin_path, dtype=self.dtype, mode='r')
-        
-        # Загружаем метаданные
-        df = pd.read_parquet(parquet_path)
-        df = df.sort_values('start_offset').reset_index(drop=True)
-        
-        self.start_offsets = df['start_offset'].values.astype(np.int64)
-        self.lengths = df['length'].values.astype(np.int64)
-        self.prompt_lengths = df['prompt_length'].values.astype(np.int64)
-        
-        self.num_examples = len(df)
-    
+        self.data = np.memmap(bin_path, dtype=dtype, mode="r")
+        index = pd.read_parquet(parquet_path).sort_values("start_offset")
+        self.start_id = tokenizer.convert_tokens_to_ids("<|assistant_start|>")
+        self.end_id = tokenizer.convert_tokens_to_ids("<|assistant_end|>")
+        self.eos_id = tokenizer.eos_token_id
+
+        # Примеры, где после обрезки не осталось ни одного токена ответа, дали бы loss = nan
+        self.examples = []
+        for start, length in zip(index["start_offset"], index["length"]):
+            tokens = self.data[start:start + min(length, max_len)]
+            if assistant_mask(tokens, self.start_id, self.end_id, self.eos_id)[1:].any():
+                self.examples.append((int(start), int(len(tokens))))
+        if not self.examples:
+            raise ValueError(f"В {parquet_path} нет ни одного примера с ответом ассистента")
+
     def __len__(self) -> int:
-        return self.num_examples
-    
-    def __getitem__(self, idx: int) -> Dict[str, torch.Tensor]:
-        start = self.start_offsets[idx]
-        length = self.lengths[idx]
-        prompt_length = self.prompt_lengths[idx]
-        
-        # Обрезаем до max_len
-        length = min(length, self.max_len)
-        prompt_length = min(prompt_length, length)
-        
-        # Читаем токены из memmap
+        return len(self.examples)
+
+    def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
+        start, length = self.examples[idx]
         tokens = self.data[start:start + length].astype(np.int64)
-        
-        # 1. input_ids: padding до max_len (0 = pad token)
-        input_ids = np.full(self.max_len, 0, dtype=np.int64)
+        mask = assistant_mask(tokens, self.start_id, self.end_id, self.eos_id)
+
+        input_ids = np.zeros(self.max_len, dtype=np.int64)
         input_ids[:length] = tokens
-        
-        # 2. labels: сдвиг влево + маскировка
-        labels = np.full(self.max_len, self.ignore_index, dtype=np.int64)
-        
-        # Сдвиг: labels[i] = input_ids[i+1] (предсказываем следующий токен)
-        if length > 1:
-            labels[:length - 1] = input_ids[1:length]
-        
-        # Маскировка промпта: модель не учится предсказывать токены промпта
-        # labels[i] предсказывает input_ids[i+1], поэтому маскируем i < prompt_length - 1
-        if prompt_length > 1:
-            labels[:prompt_length - 1] = self.ignore_index
-        
-        # 3. attention_mask: 1 для реальных токенов, 0 для паддинга
+        labels = np.full(self.max_len, IGNORE_INDEX, dtype=np.int64)
+        labels[:length - 1] = np.where(mask[1:], tokens[1:], IGNORE_INDEX)  # сдвиг на 1
         attention_mask = np.zeros(self.max_len, dtype=np.int64)
         attention_mask[:length] = 1
-        
         return {
             "input_ids": torch.from_numpy(input_ids),
             "labels": torch.from_numpy(labels),
@@ -94,15 +66,5 @@ class SFTDataset:
         }
 
 
-def sft_collate_fn(batch: list[Dict[str, torch.Tensor]]) -> Dict[str, torch.Tensor]:
-    """
-    Собирает батч из списка примеров.
-    
-    PyTorch DataLoader по умолчанию умеет стэкать словари тензоров,
-    но явно указываем collate_fn для ясности и будущего расширения.
-    """
-    return {
-        "input_ids": torch.stack([item["input_ids"] for item in batch]),
-        "labels": torch.stack([item["labels"] for item in batch]),
-        "attention_mask": torch.stack([item["attention_mask"] for item in batch]),
-    }
+def sft_collate_fn(batch):
+    return {key: torch.stack([item[key] for item in batch]) for key in batch[0]}
