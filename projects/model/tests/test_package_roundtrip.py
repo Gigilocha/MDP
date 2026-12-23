@@ -12,7 +12,7 @@ def test_load_model_from_config_obj(tiny_config):
 
 
 def test_load_model_from_dict(tmp_path):
-    import src.model_core.loader as loader_mod
+    import projects.model.src.loader as loader_mod
     # load_model с dict
     from .conftest import BASE_CONFIG
     m = load_model(BASE_CONFIG)
@@ -42,7 +42,7 @@ def test_package_roundtrip(tmp_path, tiny_config, tiny_input):
     # без токенизатора load_model_package упадёт на transformers,
     # поэтому проверим только сборку + загрузку весов вручную
     loaded_cfg = tiny_config.model_validate(cfg_json) if hasattr(tiny_config, "model_validate") else None
-    from src.model_core.model_config import ModelConfig
+    from projects.model.src.model_config import ModelConfig
     loaded_cfg = ModelConfig.model_validate(cfg_json)
     loaded = build_model(loaded_cfg).eval()
     state = torch.load(tmp_path / "model.pt", map_location="cpu")

@@ -2,14 +2,14 @@ import torch
 import torch.nn as nn
 from torch.nn.attention.flex_attention import create_block_mask, BlockMask
 from .block import TransformerBlock
-from model_core.components.library import (
+from projects.model.src.components.library import (
     build_attention,
     build_embedding,
     build_mlp,
     build_normalization,
     build_position_encoding,
 )
-from model_core.model_config import ModelConfig
+from projects.model.src.model_config import ModelConfig
 
 # Компиляция flex_attention
 _create_block_mask = torch.compile(create_block_mask)

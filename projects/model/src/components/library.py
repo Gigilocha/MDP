@@ -1,14 +1,16 @@
 import torch.nn as nn
+from .attention import gqa, mha, mla
 from .attention.registry import ATTENTION_REGISTRY
 from .mlp.registry import MLP_REGISTRY
+from .normalization import layernorm
 from .normalization.registry import NORMALIZATION_REGISTRY
 from .primitives.registry import PRIMITIVE_REGISTRY
 from .embeddings.registry import EMBEDDING_REGISTRY
 
 # side-effect импорты для регистрации компонентов
-from .attention import gqa, mha, mla, mqa  # noqa: F401
+from .attention import mqa  # noqa: F401
 from .mlp import swiglu  # noqa: F401
-from .normalization import rmsnorm, layernorm  # noqa: F401
+from .normalization import rmsnorm  # noqa: F401
 from .primitives import rope  # noqa: F401
 from .embeddings import learned  # noqa: F401
 

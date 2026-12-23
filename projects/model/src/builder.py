@@ -1,6 +1,6 @@
 import torch.nn as nn
-from model_core.architectures.registry import ARCHITECTURE_REGISTRY
-from model_core.model_config import ModelConfig
+from projects.model.src.architectures.registry import ARCHITECTURE_REGISTRY
+from projects.model.src.model_config import ModelConfig
 
 
 def build_model(cfg: ModelConfig) -> nn.Module:

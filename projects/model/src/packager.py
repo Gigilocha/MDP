@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import torch
 
-from model_core.model_config import ModelConfig
+from projects.model.src.model_config import ModelConfig
 
 
 def save_model_package(model: torch.nn.Module, cfg: ModelConfig, package_dir: Path, tokenizer=None):

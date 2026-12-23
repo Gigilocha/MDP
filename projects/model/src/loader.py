@@ -3,8 +3,8 @@ from pathlib import Path
 import torch
 import yaml
 
-from model_core.builder import build_model, build_model_from_dict
-from model_core.model_config import ModelConfig
+from projects.model.src.builder import build_model, build_model_from_dict
+from projects.model.src.model_config import ModelConfig
 
 
 def load_model(config, *, device: str = "cuda") -> torch.nn.Module:

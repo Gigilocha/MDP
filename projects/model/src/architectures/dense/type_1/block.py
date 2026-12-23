@@ -2,9 +2,9 @@ import torch
 import torch.nn as nn
 from torch.nn.attention.flex_attention import BlockMask
 # Импорты проекта
-from model_core.components.attention.registry import ATTENTION_REGISTRY
-from model_core.components.mlp.registry import MLP_REGISTRY
-from model_core.components.normalization.registry import NORMALIZATION_REGISTRY
+from projects.model.src.components.attention.registry import ATTENTION_REGISTRY
+from projects.model.src.components.mlp.registry import MLP_REGISTRY
+from projects.model.src.components.normalization.registry import NORMALIZATION_REGISTRY
 
 """
 Заметка:
