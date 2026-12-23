@@ -1,0 +1,47 @@
+alignment:
+  alignment_type: dpo
+  seed: 42
+  shard_size_mb: 1024
+  target_tokens: 50_000
+  val_split_ratio: 0.1
+  split_salt: v1
+  overshoot: 1.5
+  context_length: 512
+  languages:
+    en:
+      share: 0.5
+      profile: prose
+      chars_per_token: 3.0
+      sources:
+        - {source_type: alignment,
+           format: fields,
+           name: orca_dpo,
+           kind: hf,
+           location: "Intel/orca_dpo_pairs",
+           subset: null,
+           split: train,
+           prompt_field: question,
+           chosen_field: chosen,
+           rejected_field: rejected,
+           system_field: system,
+           revision: main,
+           license: apache-2.0,
+           weight: 1.0}
+    ru:
+      share: 0.5
+      profile: prose
+      chars_per_token: 3.0
+      sources:
+        - {source_type: alignment,
+           format: fields,
+           name: truthy_dpo_ru,
+           kind: hf,
+           location: "radm/truthy-dpo-v0.1-ru",
+           subset: null,
+           split: train,
+           prompt_field: prompt,
+           chosen_field: chosen,
+           rejected_field: rejected,
+           revision: main,
+           license: apache-2.0,
+           weight: 1.0}

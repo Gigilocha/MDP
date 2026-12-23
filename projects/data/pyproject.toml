@@ -1,0 +1,45 @@
+[project]
+name = "data-for-llm"
+version = "0.1.0"
+description = "Пайплайн подготовки датасета для обучения LLM"
+readme = "README.md"
+
+
+# --- ЗАВИСИМОСТИ  ---
+requires-python = ">=3.12"
+dependencies = [
+    "datasets>=5.1.0",
+    "fasttext-predict>=0.9.2",
+    "pydantic>=2.14.1",
+    "pydantic-settings>=2.16.2",
+    "pyarrow>=17.0.0",
+    "pyyaml>=6.0",
+    "huggingface_hub>=0.25.0",
+    "tokenizers>=0.20.0",     
+    "transformers>=4.45.0",   
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-mock>=3.14.0",
+]
+
+
+# --- СБОРКА  ---
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = [".", "src"] 
+include = ["scripts*", "common*", "dataset*", "tokenizer*"]
+
+
+# --- ТЕСТЫ ---
+[tool.pytest.ini_options]
+markers = [
+    "unit: fast tests",
+    "integration: tests with mocks/external libs",
+    "e2e: end-to-end full pipeline",
+]
